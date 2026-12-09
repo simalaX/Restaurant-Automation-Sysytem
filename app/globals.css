@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    background-color: #0c0b0a;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.65;
+    /* A soft emerald glow at the top and a warm bronze haze at the bottom. */
+    background-image:
+      radial-gradient(60rem 36rem at 50% -10%, rgb(15 59 48 / 0.55), transparent 70%),
+      radial-gradient(48rem 28rem at 110% 110%, rgb(122 92 52 / 0.18), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background-color: rgb(214 188 139 / 0.28);
+    color: #f4efe6;
+  }
+
+  :focus-visible {
+    outline: 2px solid #c29d59;
+    outline-offset: 3px;
+  }
+
+  /* Gold-toned scrollbars that match the palette. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0c0b0a;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #7a5c34;
+    border-radius: 999px;
+    border: 3px solid #0c0b0a;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c29d59;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Use on prices and figures so digits line up in columns. */
+  .figure {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A card with a faint sheen from the top. Available for featured panels. */
+  .luxe-card {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 40%), #161412;
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
