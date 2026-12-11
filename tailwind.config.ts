@@ -1,46 +1,35 @@
 import type { Config } from "tailwindcss";
 
+// Colours read CSS variables from app/globals.css, so dark and light themes share the same class names.
+const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Surfaces
-        ivory: "#0C0B0A",
-        paper: "#161412",
-        line: "#2E2A24",
-
-        // Text
-        ink: "#F4EFE6",
-        muted: "#A39A8A",
-
-        // Accents. "forest" is the name the pages already use; in this palette it is champagne.
-        forest: "#D6BC8B",
-        gold: "#C29D59",
-        champagne: "#EADBB8",
-        bronze: "#7A5C34",
-
-        // Rich panels
-        emerald: "#0F3B30",
-        "emerald-soft": "#1C5244",
-
-        // Status
-        wine: "#3A1518",
-        blush: "#F0C9C2",
-
-        // Alerts. Only the 50 and 900 shades are remapped; other red shades keep Tailwind's defaults.
-        red: {
-          50: "#3A1518",
-          900: "#F0C9C2",
-        },
+        ivory: v("ivory"),
+        paper: v("paper"),
+        line: v("line"),
+        ink: v("ink"),
+        muted: v("muted"),
+        forest: v("forest"),
+        gold: v("gold"),
+        champagne: v("champagne"),
+        bronze: v("bronze"),
+        emerald: v("emerald"),
+        "emerald-soft": v("emerald-soft"),
+        wine: v("wine"),
+        blush: v("blush"),
+        red: { 50: v("red-50"), 900: v("red-900") },
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 2px 12px -2px rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.25)",
-        card: "0 16px 40px -12px rgb(0 0 0 / 0.55), 0 2px 10px -2px rgb(0 0 0 / 0.3)",
+        soft: "0 2px 12px -2px rgb(var(--c-shadow) / 0.24), 0 1px 3px 0 rgb(var(--c-shadow) / 0.18)",
+        card: "0 16px 40px -12px rgb(var(--c-shadow) / 0.3), 0 2px 10px -2px rgb(var(--c-shadow) / 0.2)",
       },
     },
   },

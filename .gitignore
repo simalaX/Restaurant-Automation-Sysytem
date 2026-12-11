@@ -1,7 +1,11 @@
 ﻿node_modules/
 .next/
+.next-dev/
 out/
 .env
 .env*.local
 *.tsbuildinfo
 .DS_Store
+.venv/
+__pycache__/
+*.py[cod]

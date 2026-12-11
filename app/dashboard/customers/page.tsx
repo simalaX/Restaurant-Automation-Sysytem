@@ -114,7 +114,7 @@ export default function CustomersPage() {
                 <thead className="border-b border-line text-muted">
                   <tr>
                     {["Guest", "Segment", "Visits", "Spend", "Last visit"].map((h) => (
-                      <th key={h} scope="col" className="px-5 py-3 font-medium">
+                      <th key={h} scope=" col" className="px-5 py-3 font-medium">
                         {h}
                       </th>
                     ))}
@@ -240,7 +240,7 @@ function Profile({ customer: c }: { customer: Customer }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-muted">No orders yet.</p>
+          <p className="mt-2 text-sm text-muted">No favorite dishes yet.</p>
         )}
       </div>
 

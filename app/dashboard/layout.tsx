@@ -1,18 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { useState } from "react";
 
 const links = [
   { href: "/dashboard", label: "Today" },
   { href: "/dashboard/menu", label: "Menu" },
   { href: "/dashboard/customers", label: "Customers" },
   { href: "/dashboard/qr", label: "QR codes" },
+  { href: "/dashboard/settings", label: "Login & security" },
 ];
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const signOut = async () => {
+    setSigningOut(true);
+    setLogoutError(null);
+    try {
+      const response = await fetch("/api/owner/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Could not sign out. Please try again.");
+      router.replace("/dashboard/login");
+      router.refresh();
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : "Could not sign out. Please try again.");
+      setSigningOut(false);
+    }
+  };
+
+  if (pathname === "/dashboard/login") return <>{children}</>;
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
@@ -48,7 +69,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <p className="mt-10 hidden text-xs text-muted md:block">Demo data. Owner sign-in is not built yet.</p>
+        <div className="mt-10 space-y-3">
+          {logoutError && (
+            <p role="alert" className="text-xs text-red-900">
+              {logoutError}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={signOut}
+            disabled={signingOut}
+            className="text-sm text-muted underline underline-offset-4 hover:text-ink disabled:opacity-60"
+          >
+            {signingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
       </aside>
 
       <main className="px-6 py-8 md:px-10 md:py-10">{children}</main>

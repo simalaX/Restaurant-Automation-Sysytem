@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { Bell, Check, Minus, Plus, ShoppingBag, Sparkles } from "lucide-react";
+import Image from "next/image";
 import { api, dataSource, type ChatMessage } from "@/lib/api";
+import { crm } from "@/lib/crm";
 import { CartProvider, useCart } from "@/lib/cart";
 import type { Menu, MenuItem, Order, OrderMode, OrderStatus } from "@/lib/data";
-
+import { GuestHelp, GuestReviews } from "@/components/support";
 const SEND_DELAY = 4; // seconds of quiet before the order goes to the kitchen
 
-const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+const kes = (n: number) => `KES ${n.toLocaleString("en-US")}`;
 
 // Dishes can be flagged as featured in the menu data. This reads the flag without changing the type.
 const isFeatured = (item: MenuItem) => Boolean((item as MenuItem & { featured?: boolean }).featured);
@@ -19,12 +21,12 @@ const modeLabel: Record<OrderMode, string> = {
   delivery: "Delivery",
 };
 
-type Pickup = "asap" | "15" | "30";
-const pickupOptions: Pickup[] = ["asap", "15", "30"];
+type Pickup = "asap" | "15" | "27";
+const pickupOptions: Pickup[] = ["asap", "15", "27"];
 const pickupLabel: Record<Pickup, string> = {
   asap: "As soon as possible",
   "15": "In 15 minutes",
-  "30": "In 30 minutes",
+  "27": "In 27 minutes",
 };
 
 type Placed = { order: Order; mode: OrderMode };
@@ -124,7 +126,10 @@ function GuestMenu({ slug, tableFromQr }: { slug: string; tableFromQr: string | 
     return menu.items.filter(
       (i) =>
         (category === "all" || i.categoryId === category) &&
-        (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q)),
+        (!q ||
+          i.name.toLowerCase().includes(q) ||
+          i.description.toLowerCase().includes(q) ||
+          (i.kind === "offer" && `table for ${i.serves}`.includes(q))),
     );
   }, [menu, category, query]);
 
@@ -132,6 +137,9 @@ function GuestMenu({ slug, tableFromQr }: { slug: string; tableFromQr: string | 
   if (!menu) return <MenuSkeleton />;
 
   const { restaurant, categories } = menu;
+  const visibleCategories = categories.filter((itemCategory) =>
+    menu.items.some((item) => item.categoryId === itemCategory.id),
+  );
 
   // Starters the guest has not added yet, offered before the order goes.
   const starterIds = new Set(categories.filter((c) => c.name.toLowerCase().includes("starter")).map((c) => c.id));
@@ -156,6 +164,7 @@ function GuestMenu({ slug, tableFromQr }: { slug: string; tableFromQr: string | 
 
   return (
     <div className="mx-auto min-h-screen max-w-xl px-5 pb-44 pt-10">
+      <GuestHelp slug={slug} tableNumber={tableFromQr} />
       <header>
         <h1 className="font-serif text-4xl leading-tight">{restaurant.name}</h1>
         <p className="mt-2 text-muted">{restaurant.tagline}</p>
@@ -188,6 +197,13 @@ function GuestMenu({ slug, tableFromQr }: { slug: string; tableFromQr: string | 
           <ul className="mt-4 space-y-4">
             {chefPicks.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-4">
+                {item.imageUrl && (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                  />
+                )}
                 <div className="min-w-0">
                   <p className="font-serif text-lg text-ink">{item.name}</p>
                   <p className="truncate text-sm text-muted">{item.description}</p>
@@ -219,7 +235,7 @@ function GuestMenu({ slug, tableFromQr }: { slug: string; tableFromQr: string | 
       </label>
 
       <nav aria-label="Menu categories" className="mt-5 flex gap-2 overflow-x-auto pb-1">
-        {[{ id: "all", name: "All" }, ...categories].map((c) => (
+        {[{ id: "all", name: "All" }, ...visibleCategories].map((c) => (
           <button
             key={c.id}
             type="button"
@@ -240,8 +256,20 @@ function GuestMenu({ slug, tableFromQr }: { slug: string; tableFromQr: string | 
             key={item.id}
             className="-mx-3 flex items-start justify-between gap-4 rounded-xl px-3 py-5 transition-colors duration-200 hover:bg-paper"
           >
+            {item.imageUrl && (
+              <img
+                src={item.imageUrl}
+                alt={item.name}
+                className="h-20 w-20 shrink-0 rounded-xl object-cover"
+              />
+            )}
             <div className="min-w-0">
               <h2 className="font-serif text-xl">{item.name}</h2>
+              {item.kind === "offer" && item.serves && (
+                <span className="mt-1 inline-flex rounded-full bg-gold/15 px-2.5 py-1 text-xs font-medium text-ink">
+                  Table for {item.serves}
+                </span>
+              )}
               <p className="mt-1 text-sm text-muted">{item.description}</p>
               {(item.dietary.length > 0 || item.allergens.length > 0) && (
                 <p className="mt-2 text-xs text-muted">
@@ -270,6 +298,8 @@ function GuestMenu({ slug, tableFromQr }: { slug: string; tableFromQr: string | 
           <li className="py-10 text-center text-muted">No dishes match. Try another search or category.</li>
         )}
       </ul>
+
+      <GuestReviews slug={slug} />
 
       {(cart.count > 0 || placed) && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper shadow-[0_-8px_24px_rgba(28,27,24,0.06)]">
@@ -374,12 +404,14 @@ function MenuAssistant({
     >
       <div className="flex items-center justify-between gap-4 bg-emerald px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span
+          <Image
+            src="/menu-assistant.svg"
+            alt=""
+            width={52}
+            height={52}
             aria-hidden="true"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-champagne text-emerald"
-          >
-            <Sparkles size={18} />
-          </span>
+            className="h-12 w-12 shrink-0 rounded-full"
+          />
           <div className="min-w-0">
             <h2 id="assistant-title" className="font-serif text-xl text-champagne">
               Menu assistant
@@ -482,7 +514,7 @@ function MenuAssistant({
             />
             <button
               type="submit"
-              disabled={busy || !draft.trim()}
+              disabled={busy || !(draft.trim)}
               className="shrink-0 rounded-full bg-forest px-5 py-2.5 text-sm text-paper disabled:opacity-50"
             >
               Send
@@ -600,7 +632,7 @@ function OrderPanel({
                 onClick={() => cart.setQty(l.itemId, l.qty + 1)}
                 className="grid h-8 w-8 place-items-center rounded-full border border-line"
               >
-                <Plus size={14} aria-hidden="true" />
+                <Plus size={14}aria-hidden ="true" />
               </button>
             </div>
           </li>
@@ -668,7 +700,7 @@ function OrderPanel({
             <legend className="mb-2 text-sm font-medium">When will you collect?</legend>
             <div className="flex flex-wrap gap-2">
               {pickupOptions.map((p) => (
-                <button
+                <button inputMode="none"
                   key={p}
                   type="button"
                   aria-pressed={pickup === p}
@@ -1017,19 +1049,28 @@ function SaveDetails({ starters }: { starters: MenuItem[] }) {
   const [phone, setPhone] = useState("");
   const [marketing, setMarketing] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   // The welcome starter is the first starter the guest has not added yet.
   const welcomeStarter = starters[0]?.name ?? null;
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault();
     if (phone.replace(/\D/g, "").length < 9) {
       setMessage("Enter a phone number so we can save your starter.");
       return;
     }
     setMessage(null);
-    setSaved(true);
+    setSaving(true);
+    try {
+      await crm.saveGuestDetails({ phone, marketingConsent: marketing });
+      setSaved(true);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save your details. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (saved) {
@@ -1075,10 +1116,9 @@ function SaveDetails({ starters }: { starters: MenuItem[] }) {
             </p>
           </div>
 
-          {dataSource === "sample" && (
+          {dataSource === "local" && (
             <p className="text-xs leading-relaxed text-muted">
-              Demo mode: nothing is stored yet, so the restaurant cannot recognise this number until the system is
-              connected.
+              Local mode: this information is not saved. Connect the restaurant backend to store guest details.
             </p>
           )}
         </div>
@@ -1157,9 +1197,10 @@ function SaveDetails({ starters }: { starters: MenuItem[] }) {
 
         <button
           type="submit"
+          disabled={saving}
           className="w-full rounded-full bg-champagne py-3.5 font-medium text-emerald shadow-soft transition-colors duration-200 hover:bg-champagne/90"
         >
-          Save and claim my starter
+          {saving ? "Saving..." : "Save and claim my starter"}
         </button>
       </div>
     </form>
