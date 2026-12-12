@@ -52,6 +52,7 @@ export type GuestDetails = {
   name?: string;
   phone: string;
   email?: string;
+  birthday?: string;
   marketingConsent: boolean;
 };
 
@@ -69,6 +70,7 @@ export const crm = {
             Object.assign(existing, {
               name: input.name ?? existing.name,
               email: input.email ?? existing.email,
+              birthday: input.birthday || existing.birthday,
               marketingConsent: input.marketingConsent,
             });
             return { ...existing };
@@ -79,7 +81,7 @@ export const crm = {
             name: input.name ?? "",
             phone,
             email: input.email ?? "",
-            birthday: "",
+            birthday: input.birthday ?? "",
             firstVisit: today,
             lastVisit: today,
             visits: 0,

@@ -23,12 +23,25 @@ async function forward(request: NextRequest, { params }: RouteContext) {
   if (token) headers.set("authorization", `Bearer ${token}`);
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const upstream = await fetch(`${backendUrl}/${path}${request.nextUrl.search}`, {
-    method: request.method,
-    headers,
-    body: hasBody ? await request.arrayBuffer() : undefined,
-    cache: "no-store",
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetch(`${backendUrl}/${path}${request.nextUrl.search}`, {
+      method: request.method,
+      headers,
+      body: hasBody ? await request.arrayBuffer() : undefined,
+      cache: "no-store",
+    });
+  } catch (error) {
+    console.error("Restaurant backend request failed", {
+      backendUrl,
+      path,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return NextResponse.json(
+      { error: "The restaurant backend is unavailable. Start the API server and try again." },
+      { status: 503 },
+    );
+  }
   const body = upstream.status === 204 ? null : await upstream.arrayBuffer();
   return new NextResponse(body, {
     status: upstream.status,

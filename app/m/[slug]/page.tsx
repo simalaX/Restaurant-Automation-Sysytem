@@ -1047,6 +1047,7 @@ function StarterPrompt({
 
 function SaveDetails({ starters }: { starters: MenuItem[] }) {
   const [phone, setPhone] = useState("");
+  const [birthday, setBirthday] = useState("");
   const [marketing, setMarketing] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1064,7 +1065,7 @@ function SaveDetails({ starters }: { starters: MenuItem[] }) {
     setMessage(null);
     setSaving(true);
     try {
-      await crm.saveGuestDetails({ phone, marketingConsent: marketing });
+      await crm.saveGuestDetails({ phone, birthday, marketingConsent: marketing });
       setSaved(true);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save your details. Please try again.");
@@ -1174,6 +1175,15 @@ function SaveDetails({ starters }: { starters: MenuItem[] }) {
           placeholder="07XX XXX XXX"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
+        />
+
+        <Field
+          label="Birthday"
+          type="date"
+          autoComplete="bday"
+          max={new Date().toISOString().slice(0, 10)}
+          value={birthday}
+          onChange={(e) => setBirthday(e.target.value)}
         />
 
         <label className="flex gap-3 text-sm text-champagne/85">

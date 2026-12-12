@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Instrument_Sans, Newsreader } from "next/font/google";
 import { ThemeToggle } from "@/components/theme";
 import { OwnerShortcut } from "@/components/owner-shortcut";
+// @ts-ignore - Next.js handles global CSS imports through its build pipeline.
 import "./globals.css";
 
 const serif = Newsreader({

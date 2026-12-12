@@ -49,5 +49,7 @@ export async function isValidOwnerSession(token: string | undefined): Promise<bo
   if (!secret || !signature) return false;
 
   const key = await createSigningKey(secret);
-  return crypto.subtle.verify("HMAC", key, signature, encoder.encode(`owner:${expiresAt}`));
+  const signatureBuffer = new ArrayBuffer(signature.byteLength);
+  new Uint8Array(signatureBuffer).set(signature);
+  return crypto.subtle.verify("HMAC", key, signatureBuffer, encoder.encode(`owner:${expiresAt}`));
 }
