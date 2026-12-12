@@ -50,7 +50,7 @@ export default function TodayPage() {
     ? [
         ["Today's sales", kes(stats.salesTodayKes)],
         ["Orders today", String(stats.ordersToday)],
-        ["Customers total", String(stats.totalCustomers)],
+        ["Customers today", String(stats.customersToday)],
         ["New / returning", `${stats.newCustomers} / ${stats.returningCustomers}`],
         ["Retention", `${stats.retentionRate}%`],
         ["Average order", kes(stats.averageOrderKes)],

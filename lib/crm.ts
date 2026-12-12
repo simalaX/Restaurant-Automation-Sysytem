@@ -57,8 +57,16 @@ export type GuestDetails = {
 };
 
 export const crm = {
-  listCustomers: (): Promise<Customer[]> =>
-    BASE_URL ? request<Customer[]>("/api/customers") : delay().then(() => [...localCustomers]),
+  listCustomers: (todayOnly = false): Promise<Customer[]> =>
+    BASE_URL
+      ? request<Customer[]>(`/api/customers${todayOnly ? "?today=true" : ""}`)
+      : delay().then(() =>
+          todayOnly
+            ? localCustomers.filter(
+                (customer) => new Date(customer.lastVisit).toDateString() === new Date().toDateString(),
+              )
+            : [...localCustomers],
+        ),
 
   saveGuestDetails: (input: GuestDetails): Promise<Customer> =>
     BASE_URL

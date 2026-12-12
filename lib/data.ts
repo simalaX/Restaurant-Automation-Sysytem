@@ -170,6 +170,7 @@ export type Stats = {
   salesTodayKes: number;
   ordersToday: number;
   totalCustomers: number;
+  customersToday: number;
   newCustomers: number;
   returningCustomers: number;
   retentionRate: number;
@@ -191,6 +192,7 @@ const stats: Stats = {
   salesTodayKes: 0,
   ordersToday: 0,
   totalCustomers: 0,
+  customersToday: 0,
   newCustomers: 0,
   returningCustomers: 0,
   retentionRate: 0,

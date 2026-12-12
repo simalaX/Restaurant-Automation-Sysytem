@@ -40,14 +40,28 @@ export default function CustomersPage() {
   const [query, setQuery] = useState("");
   const [segment, setSegment] = useState<Segment | "all">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showAllCustomers, setShowAllCustomers] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    setLoaded(false);
+    setCustomers([]);
+    setError(null);
     crm
-      .listCustomers()
-      .then(setCustomers)
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoaded(true));
-  }, []);
+      .listCustomers(!showAllCustomers)
+      .then((result) => {
+        if (active) setCustomers(result);
+      })
+      .catch((e: Error) => {
+        if (active) setError(e.message);
+      })
+      .finally(() => {
+        if (active) setLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showAllCustomers]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -69,7 +83,14 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader title="Customers" description="Guests who have ordered or joined your circle." />
+      <PageHeader
+        title="Customers"
+        description={
+          showAllCustomers
+            ? "All guests who have ordered or joined your circle."
+            : "Guests whose latest visit was today."
+        }
+      />
 
       {error && <Notice>{error}</Notice>}
 
@@ -84,6 +105,28 @@ export default function CustomersPage() {
           </dl>
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div role="group" aria-label="Customer visit date" className="flex gap-2">
+              <button
+                type="button"
+                aria-pressed={!showAllCustomers}
+                onClick={() => setShowAllCustomers(false)}
+                className={`rounded-full px-4 py-2 text-sm ${
+                  !showAllCustomers ? "bg-forest text-paper" : "border border-line bg-paper"
+                }`}
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                aria-pressed={showAllCustomers}
+                onClick={() => setShowAllCustomers(true)}
+                className={`rounded-full px-4 py-2 text-sm ${
+                  showAllCustomers ? "bg-forest text-paper" : "border border-line bg-paper"
+                }`}
+              >
+                All customers
+              </button>
+            </div>
             <input
               aria-label="Search by name or phone"
               placeholder="Search by name or phone"
