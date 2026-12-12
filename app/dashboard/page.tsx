@@ -27,7 +27,7 @@ export default function TodayPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    Promise.all([api.getStats(), api.listOrders()])
+    Promise.all([api.getStats(), api.listOrders(true)])
       .then(([s, o]) => {
         setStats(s);
         setOrders(o);
@@ -50,7 +50,7 @@ export default function TodayPage() {
     ? [
         ["Today's sales", kes(stats.salesTodayKes)],
         ["Orders today", String(stats.ordersToday)],
-        ["Customers", String(stats.totalCustomers)],
+        ["Customers total", String(stats.totalCustomers)],
         ["New / returning", `${stats.newCustomers} / ${stats.returningCustomers}`],
         ["Retention", `${stats.retentionRate}%`],
         ["Average order", kes(stats.averageOrderKes)],

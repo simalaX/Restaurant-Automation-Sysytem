@@ -202,8 +202,14 @@ export const api = {
       ? request<Order>("/api/orders", { method: "POST", body: JSON.stringify({ restaurant: slug, ...body }) })
       : delay().then(() => createLocalOrder(body)),
 
-  listOrders: (): Promise<Order[]> =>
-    BASE_URL ? request<Order[]>("/api/orders") : delay().then(() => [...localOrders]),
+  listOrders: (todayOnly = false): Promise<Order[]> =>
+    BASE_URL
+      ? request<Order[]>(`/api/orders${todayOnly ? "?today=true" : ""}`)
+      : delay().then(() =>
+          todayOnly
+            ? localOrders.filter((order) => new Date(order.placedAt).toDateString() === new Date().toDateString())
+            : [...localOrders],
+        ),
 
   updateOrderStatus: (id: string, status: OrderStatus): Promise<Order> =>
     BASE_URL
