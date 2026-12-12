@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { LifeBuoy, Phone, Star, X } from "lucide-react";
 
-// Set NEXT_PUBLIC_SUPPORT_EMAIL in .env.local and in Render once the team's address is known.
+// Set NEXT_PUBLIC_SUPPORT_EMAIL in the backend .env file and in Render once the team's address is known.
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ?? "";
 const SUPPORT_PHONE = process.env.NEXT_PUBLIC_RESTAURANT_PHONE?.trim() ?? "";
 const PHONE_HREF = SUPPORT_PHONE ? `tel:${SUPPORT_PHONE.replace(/[^\d+]/g, "")}` : "";

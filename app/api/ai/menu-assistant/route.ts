@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          "The menu assistant is not set up yet. Add AI_API_KEY, AI_BASE_URL and AI_MODEL to .env.local and restart the server.",
+          "The menu assistant is not set up yet. Add AI_API_KEY, AI_BASE_URL and AI_MODEL to the backend .env file and restart the servers.",
       },
       { status: 503 },
     );

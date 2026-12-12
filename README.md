@@ -4,12 +4,12 @@ Next.js 14 frontend with a FastAPI backend. The backend is stored beside the fro
 
 ## Configure
 
-Copy the safe environment template, then set a unique owner password and random session secret:
+Copy the safe environment template into the backend project, then set a unique owner password and random session secret:
 
-    Copy-Item .env.example .env.local
+    Copy-Item ..\backend\.env.example ..\backend\.env
     node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-Use the printed value for `OWNER_SESSION_SECRET`. The development password must be at least 8 characters; production requires at least 12. Do not commit `.env.local` or share its contents.
+Use the printed value for `OWNER_SESSION_SECRET`. The development password must be at least 8 characters; production requires at least 12. Do not commit `..\backend\.env` or share its contents.
 
 ## Run locally
 
@@ -30,11 +30,11 @@ In another terminal, install and start Next.js:
 
 Open http://localhost:3000. The backend health check is http://localhost:8000/health; interactive API documentation is at http://localhost:8000/docs in development.
 
-The Next.js app proxies data requests through `/api/backend`, forwarding the signed owner session in a server-side authorization header. Set both `NEXT_PUBLIC_API_URL` and `BACKEND_API_URL` to the FastAPI origin. The former enables persistent data mode; the latter is used by server routes and should not contain credentials.
+The Next.js app proxies data requests through `/api/backend`, forwarding the signed owner session in a server-side authorization header. Both Next.js and FastAPI load shared settings from `..\backend\.env`. Set `NEXT_PUBLIC_API_URL` and `BACKEND_API_URL` to the FastAPI origin. The former enables persistent data mode; the latter is used by server routes and should not contain credentials.
 
 ## Owner access and account settings
 
-Press **Ctrl+Shift+A** to open the owner sign-in. On first backend startup, `OWNER_EMAIL` and `OWNER_PASSWORD` bootstrap the owner account in the database. After that, changing the owner email or password in **Dashboard → Settings** updates the database, not `.env.local`. The environment values are only used again if the database is empty or replaced.
+Press **Ctrl+Shift+A** to open the owner sign-in. On first backend startup, `OWNER_EMAIL` and `OWNER_PASSWORD` bootstrap the owner account in the database. After that, changing the owner email or password in **Dashboard → Settings** updates the database, not `..\backend\.env`. The environment values are only used again if the database is empty or replaced.
 
 `OWNER_SESSION_SECRET` must be at least 32 characters and must be identical for Next.js and FastAPI because both validate the same eight-hour signed session. Use a strong random value in production.
 
@@ -42,7 +42,7 @@ Press **Ctrl+Shift+A** to open the owner sign-in. On first backend startup, `OWN
 
 The local database is created at `..\backend\data\restaurant.db`, outside the frontend Git repository. It starts without sample menu items, categories, orders, customers, reviews, or QR codes. The restaurant profile is initialized with the existing `lakeside-kitchen` slug; set `RESTAURANT_NAME` and `RESTAURANT_TAGLINE` before the first run to customize its displayed identity.
 
-To use Supabase, copy the PostgreSQL connection URI from your Supabase project's **Connect** dialog (or **Project Settings → Database**), then set `DATABASE_URL` in `.env.local`. The backend accepts Supabase's `postgresql://` URI and selects the included psycopg driver automatically. For example:
+To use Supabase, copy the PostgreSQL connection URI from your Supabase project's **Connect** dialog (or **Project Settings → Database**), then set `DATABASE_URL` in `..\backend\.env`. The backend accepts Supabase's `postgresql://` URI and selects the included psycopg driver automatically. For example:
 
     DATABASE_URL=postgresql://postgres:<database-password>@db.<project-ref>.supabase.co:5432/postgres?sslmode=require
 

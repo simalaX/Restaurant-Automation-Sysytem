@@ -113,7 +113,7 @@ export default function QrCodesPage() {
       {isLocal && (
         <p className="rounded-xl bg-ivory px-4 py-3 text-sm text-muted">
           These codes point to localhost, so a phone cannot open them. Before printing, set NEXT_PUBLIC_SITE_URL in
-          .env.local to an address the phone can reach, such as http://192.168.1.20:3000 on the same Wi-Fi, then
+          ..\backend\.env to an address the phone can reach, such as http://192.168.1.20:3000 on the same Wi-Fi, then
           restart the server.
         </p>
       )}
