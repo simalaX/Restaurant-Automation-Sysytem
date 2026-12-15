@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { isValidOwnerSession, OWNER_SESSION_COOKIE } from "@/lib/owner-auth";
 
 export type Review = {
   id: string;
@@ -76,4 +78,30 @@ export async function POST(req: Request) {
   };
   reviews.unshift(review);
   return NextResponse.json({ review }, { status: 201 });
+}
+
+export async function DELETE(req: Request) {
+  const token = (await cookies()).get(OWNER_SESSION_COOKIE)?.value;
+  if (!(await isValidOwnerSession(token))) {
+    return NextResponse.json({ error: "Sign in to manage reviews." }, { status: 401 });
+  }
+
+  const id = new URL(req.url).searchParams.get("id")?.trim();
+  if (!id) return NextResponse.json({ error: "A review ID is required." }, { status: 400 });
+
+  const base = backendBase();
+  if (base) {
+    const response = await fetch(`${base}/api/reviews/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!response.ok) return NextResponse.json({ error: await backendError(response) }, { status: response.status });
+    return new NextResponse(null, { status: 204 });
+  }
+
+  const index = reviews.findIndex((review) => review.id === id);
+  if (index < 0) return NextResponse.json({ error: "Review not found." }, { status: 404 });
+  reviews.splice(index, 1);
+  return new NextResponse(null, { status: 204 });
 }

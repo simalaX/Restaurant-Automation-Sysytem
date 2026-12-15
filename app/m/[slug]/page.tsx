@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { Bell, Check, Minus, Plus, ShoppingBag, Sparkles } from "lucide-react";
 import Image from "next/image";
+import { useParams, useSearchParams } from "next/navigation";
 import { api, dataSource, type ChatMessage } from "@/lib/api";
 import { crm } from "@/lib/crm";
 import { CartProvider, useCart } from "@/lib/cart";
@@ -89,15 +90,11 @@ function buildNotes(mode: OrderMode, name: string, pickup: Pickup, notes: string
   return parts.join(" · ");
 }
 
-export default function GuestMenuPage({
-  params,
-  searchParams,
-}: {
-  params: { slug: string };
-  searchParams: { table?: string };
-}) {
+export default function GuestMenuPage() {
+  const params = useParams<{ slug: string }>();
+  const searchParams = useSearchParams();
   // A table QR code adds ?table=4 to the link. Keep only letters, numbers and dashes.
-  const tableFromQr = searchParams.table?.replace(/[^\w-]/g, "").slice(0, 10) || null;
+  const tableFromQr = searchParams.get("table")?.replace(/[^\w-]/g, "").slice(0, 10) || null;
   return (
     <CartProvider>
       <GuestMenu slug={params.slug} tableFromQr={tableFromQr} />
@@ -987,7 +984,7 @@ function StarterPrompt({
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="starter-title"
+      aria-labelledby="starter-title" 
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-6"
     >
       <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-bronze bg-emerald p-6 sm:rounded-3xl sm:border">

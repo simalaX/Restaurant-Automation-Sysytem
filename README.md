@@ -50,6 +50,28 @@ Use the URI Supabase provides for your project; if using a pooler, use its conne
 
 On first startup, the backend creates its tables and initializes the restaurant and owner account in Supabase. Existing records in the local SQLite database are not copied automatically; keep using SQLite to access them or migrate them separately before switching.
 
+### SQLite backups
+
+With the current SQLite setup, create a consistent, integrity-checked backup outside the database folder with:
+
+    python ..\backend\scripts\backup_database.py --destination "C:\Users\simal\OneDrive\Documents\restaurant-backups" --retention-days 2
+
+The script uses SQLite's online backup API and only removes expired files after a new backup passes its integrity check. A daily 2:00 AM Windows Task Scheduler task is configured for this development machine. It runs only while the user is logged in and catches up after a missed run when possible. Confirm that OneDrive sync is active; a synced folder is not a substitute for testing restores.
+
+To restore, stop FastAPI, make a separate copy of the current `..\backend\data\restaurant.db`, then copy the desired verified backup to that path. Keep the recovery copy until the restored app has been checked. The script supports SQLite only. If production uses PostgreSQL/Supabase, configure and test provider-managed backups and point-in-time recovery there instead.
+
+### Production security checks
+
+Before building for production, set `APP_ENV=production` and set `NEXT_PUBLIC_SITE_URL` to the public `https://` URL. These settings enable HSTS in the built Next.js response headers. Terminate TLS at a trusted hosting provider or reverse proxy, and keep the FastAPI port private rather than exposing it directly to the internet. Confirm the deployed site returns the expected security headers over HTTPS.
+
+Keep `..\backend\.env` server-side and use unique production credentials and a random `OWNER_SESSION_SECRET`; rotate any credentials that were used during development. Run dependency checks before deployment:
+
+    npm audit
+    python -m pip install pip-audit
+    pip-audit -r ..\backend\requirements.txt
+
+The local checks cannot verify deployment TLS, firewall rules, hosting access controls, or remote backup configuration; confirm those with the hosting provider.
+
 ## API capabilities
 
 - Public guest menu, order placement, reviews, guest contact saving, and support tickets

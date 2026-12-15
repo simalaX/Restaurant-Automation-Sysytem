@@ -3,7 +3,7 @@ import { isValidOwnerSession, OWNER_SESSION_COOKIE } from "./lib/owner-auth";
 
 const LOGIN_PATH = "/dashboard/login";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const isLoggedIn = await isValidOwnerSession(request.cookies.get(OWNER_SESSION_COOKIE)?.value);
 
   if (request.nextUrl.pathname === LOGIN_PATH) {

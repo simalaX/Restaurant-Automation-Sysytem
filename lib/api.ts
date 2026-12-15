@@ -126,7 +126,7 @@ function addLocalCategories(names: string[]): number {
     const cleanedName = name.trim();
     if (!cleanedName || cleanedName.length > 100) {
       throw new Error("Category names must be between 1 and 100 characters.");
-    }
+    } 
     const normalizedName = cleanedName.toLocaleLowerCase();
     if (existing.has(normalizedName) || additionsByName.has(normalizedName)) continue;
     additionsByName.set(normalizedName, {
